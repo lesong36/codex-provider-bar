@@ -8,7 +8,7 @@ enum Disk {
         return (attrs[.type] as? FileAttributeType) == .typeSymbolicLink
     }
     static func read(_ url: URL) throws -> Data? {
-        try require(!isLink(url), "不允许读取符号链接：\(url.lastPathComponent)")
+        try require(!isLink(url), L10n.core("不允许读取符号链接：%@", url.lastPathComponent))
         if !fm.fileExists(atPath:url.path) { return nil }
         let attrs = try fm.attributesOfItem(atPath:url.path)
         try require(attrs[.type] as? FileAttributeType == .typeRegular, "文件类型不受支持。")
@@ -27,7 +27,7 @@ enum Disk {
         defer { try? fm.removeItem(at:tmp) }
         let handle = try FileHandle(forWritingTo:tmp); try handle.synchronize(); try handle.close()
         try require(try read(url) == expected, "文件已被其他程序修改，请重新读取。")
-        try require(rename(tmp.path,url.path) == 0, "无法替换 \(url.lastPathComponent)。")
+        try require(rename(tmp.path,url.path) == 0, L10n.core("无法替换 %@。", url.lastPathComponent))
     }
     static func immutable(_ url: URL, _ data: Data) throws {
         if let old = try read(url) { try require(old == data,"模型缓存内容异常。"); return }

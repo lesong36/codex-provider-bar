@@ -70,12 +70,14 @@ bash Release.command --local
 ## Getting started
 
 1. Quit an older installed version of the utility, place the new app in Applications, and open it.
-2. Open **管理供应商** (Manage Providers) from the menu bar.
+2. Open **Manage Providers…** from the menu bar.
 3. Add a provider with its display name, HTTPS Base URL and API key.
 4. Fetch models, select the ones you want, and choose a default.
-5. Save or select **保存并切换** (Save and Switch). If Codex Desktop is running, the app requests your permission to quit normally, update the configuration and then reopen the client.
+5. Save or select **Save and Switch**. If Codex Desktop is running, the app requests your permission to quit normally, update the configuration and then reopen the client.
 
-The current app UI uses Simplified Chinese. The previous CodexBar application identifier, preference directory and model catalog paths are preserved for compatibility with existing installations.
+The app follows your macOS preferred language by default and falls back to English if none of your preferred languages is supported. To override it, open the menu bar item and select **Language / 语言 → Follow System / English / 简体中文**. The choice is remembered and takes effect in the app without restarting Codex or changing its configuration. System controls and messages supplied by providers may remain in their original language.
+
+The previous CodexBar application identifier, preference directory and model catalog paths are preserved for compatibility with existing installations.
 
 ## Privacy and security
 

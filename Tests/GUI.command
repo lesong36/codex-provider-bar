@@ -6,10 +6,15 @@ APP="$OUT/CodexProviderBar-QA.app"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$OUT/fixture/codex" "$OUT/fixture/support"
 cp -X Resources/Info.plist "$APP/Contents/"
 cp -X Resources/AppIcon.icns Resources/StatusIcon.png "$APP/Contents/Resources/"
+cp -RX Resources/en.lproj Resources/zh-Hans.lproj "$APP/Contents/Resources/"
 /usr/libexec/PlistBuddy -c 'Set :CFBundleIdentifier local.coty.providerbar.qa' -c 'Set :CFBundleName CodexProviderBar-QA' -c 'Set :CFBundleDisplayName CodexProviderBar-QA' "$APP/Contents/Info.plist"
 ID=local.coty.providerbar.qa
 for arg in "$@"; do
   case "$arg" in
+    --language-en) ID="$ID.en"; /usr/libexec/PlistBuddy -c 'Add :CodexBarTestLanguage string en' "$APP/Contents/Info.plist" ;;
+    --language-zh) ID="$ID.zh"; /usr/libexec/PlistBuddy -c 'Add :CodexBarTestLanguage string zh-Hans' "$APP/Contents/Info.plist" ;;
+    --language-system) ID="$ID.system"; /usr/libexec/PlistBuddy -c 'Add :CodexBarTestLanguage string system' "$APP/Contents/Info.plist" ;;
+    --language-switch) ID="$ID.language-switch"; /usr/libexec/PlistBuddy -c 'Add :CodexBarTestLanguageSwitch bool true' "$APP/Contents/Info.plist" ;;
     --dark) ID="$ID.dark"; /usr/libexec/PlistBuddy -c 'Add :CodexBarTestDarkAppearance bool true' "$APP/Contents/Info.plist" ;;
     --directory) ID="$ID.directory"; /usr/libexec/PlistBuddy -c 'Add :CodexBarTestDirectory bool true' "$APP/Contents/Info.plist" ;;
     --menu-switch) ID="$ID.menu"; /usr/libexec/PlistBuddy -c 'Add :CodexBarTestMenuSwitch bool true' "$APP/Contents/Info.plist" ;;

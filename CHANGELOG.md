@@ -15,3 +15,4 @@
 - Alpha 2 release preparation — Validated live model discovery and short conversations with OpenAI, AiCodeWith, DeepSeek and Kimi; added evidence from two CLI versions, a local DMG, and Developer ID/notarization build commands.
 - CodexProviderBar 3.0 Alpha 3 (build 304) — Adopted the new name; preserved the application identifier and legacy preference paths for upgrades; audited source and credentials before publication.
 - CodexProviderBar 3.0 Alpha 4 (build 305) — Displayed the actual app version and build number in the management window and status menu.
+- Build 306 (unreleased) — Added English and Simplified Chinese, with a system-language default and a remembered menu bar override.

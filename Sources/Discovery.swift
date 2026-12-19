@@ -95,11 +95,11 @@ enum Discovery {
             var detail = ""
             if let root = try? JSONSerialization.jsonObject(with:data) as? [String:Any] {
                 detail = ((root["error"] as? [String:Any])?["message"] as? String ?? root["error"] as? String ?? root["message"] as? String ?? "")
-                    .replacingOccurrences(of:key,with:"[已隐藏]")
-                    .replacingOccurrences(of:#"(?i)bearer\s+[^\s,;]+"#,with:"Bearer [已隐藏]",options:.regularExpression)
-                    .replacingOccurrences(of:"(?i)sk-[a-z0-9_-]{6,}",with:"[已隐藏]",options:.regularExpression)
+                    .replacingOccurrences(of:key,with:L10n.core("[已隐藏]"))
+                    .replacingOccurrences(of:#"(?i)bearer\s+[^\s,;]+"#,with:L10n.core("Bearer [已隐藏]"),options:.regularExpression)
+                    .replacingOccurrences(of:"(?i)sk-[a-z0-9_-]{6,}",with:L10n.core("[已隐藏]"),options:.regularExpression)
             }
-            let safeURL = url.absoluteString.replacingOccurrences(of:key,with:"[已隐藏]")
+            let safeURL = url.absoluteString.replacingOccurrences(of:key,with:L10n.core("[已隐藏]"))
             throw Problem("HTTP \(http.statusCode) · \(safeURL)\n\(String(detail.prefix(240)))")
         }
         let old = Dictionary(previous.map { ($0.id,$0) }, uniquingKeysWith: { first, _ in first })

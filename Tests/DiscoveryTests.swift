@@ -103,7 +103,7 @@ private final class MockHTTP {
         precondition(bad.contains("400") && bad.contains("/bad/models") && bad.contains("Wrong endpoint"))
         for secret in ["fake-test-key", "extra-vendor-key", "sk-acw-fake-example"] { precondition(!bad.contains(secret)) }
         let pathKey = try await rejectHTTP(server.base + "/fake-test-key/bad")
-        precondition(pathKey.contains("[已隐藏]/bad/models") && !pathKey.contains("fake-test-key"))
+        precondition(pathKey.contains(L10n.core("[已隐藏]") + "/bad/models") && !pathKey.contains("fake-test-key"))
         print("PASS: native HTTP Bearer GET, metadata, catalog/cache, dedup, pagination, redirect refusal, and error redaction")
         try testRPC()
     }

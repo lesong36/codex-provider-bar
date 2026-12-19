@@ -3,7 +3,7 @@ import Foundation
 struct Problem: LocalizedError {
     let message: String
     init(_ message: String) { self.message = message }
-    var errorDescription: String? { message }
+    var errorDescription: String? { L10n.core(message) }
 }
 func require(_ condition: @autoclosure () throws -> Bool, _ message: String) throws {
     if !(try condition()) { throw Problem(message) }

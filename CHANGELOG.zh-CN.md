@@ -18,3 +18,4 @@
 - Alpha 2 发布准备：OpenAI、AiCodeWith、DeepSeek、Kimi 真实模型查询及短对话验证通过；增加双 CLI 兼容测试证据、本地 DMG 与 Developer ID/公证构建入口。
 - CodexProviderBar 3.0 Alpha 3（build 304）：正式采用新名称；保留旧版偏好路径与应用标识以兼容升级；发布前检查源码与凭证。
 - CodexProviderBar 3.0 Alpha 4（build 305）：管理窗口及状态栏菜单显示应用自身的版本与 Build 号，便于核对安装版本。
+- Build 306（未发布）：新增简体中文与英文界面，默认跟随系统，也可在菜单栏手动切换并记住选择。
