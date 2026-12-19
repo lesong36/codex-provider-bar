@@ -13,7 +13,7 @@ Independent community project. This project is not affiliated with OpenAI or any
 - 菜单栏快捷切换，自动同步供应商、默认模型和本地模型清单。
 - 内置 OpenAI 继续使用官方登录；第三方使用 Codex 局部 `.env` 和 `env_key`。
 - 读取外部配置修改，提供冲突检查、配置备份及撤销。
-- 适配深浅色、Retina，支持开机启动。
+- 适配深浅色、Retina，支持开机启动，并在管理窗口和菜单栏菜单显示版本与 Build 号。
 
 ## Requirements · 环境要求
 

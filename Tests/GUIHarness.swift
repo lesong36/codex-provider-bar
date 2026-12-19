@@ -21,13 +21,14 @@ import AppKit
             precondition(menu.items.first?.title.contains(snapshot.doc.value("model") ?? "自动") == true)
             precondition(delegate.status.button?.image?.isTemplate == true)
             precondition(menu.items.contains { $0.title == "撤销配置修改…" && $0.action != nil })
+            precondition(menu.items.contains { $0.title == "版本 \(AppVersion.display)" && !$0.isEnabled })
             if Bundle.main.object(forInfoDictionaryKey: "CodexBarTestRetina") as? Bool == true,
                let screen = NSScreen.screens.first(where: { $0.backingScaleFactor >= 2 }), let window = delegate.window {
                 let frame = screen.visibleFrame
                 window.setFrameOrigin(NSPoint(x: frame.midX - window.frame.width / 2, y: frame.midY - window.frame.height / 2))
             }
             let scaling = delegate.window?.backingScaleFactor ?? 0
-            let result = "PASS: live AppKit menu, active provider, default model, template icon, actions; screen scale \(scaling)\n"
+            let result = "PASS: live AppKit menu, active provider, default model, template icon, actions, version \(AppVersion.display); screen scale \(scaling)\n"
             try? Data(result.utf8).write(to: fixture.appendingPathComponent("menu-check.txt"))
             if Bundle.main.object(forInfoDictionaryKey: "CodexBarTestDirectory") as? Bool == true,
                let index = menu.items.firstIndex(where: { $0.title == "选择配置目录…" }) {

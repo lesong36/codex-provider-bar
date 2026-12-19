@@ -2,6 +2,16 @@ import AppKit
 import SwiftUI
 import ServiceManagement
 
+enum AppVersion {
+    static var display: String {
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "未知"
+        guard let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String, !build.isEmpty else {
+            return version
+        }
+        return "\(version) (Build \(build))"
+    }
+}
+
 @MainActor final class Controller: ObservableObject {
     @Published var providers: [Provider] = []
     @Published var active = "openai"
@@ -247,7 +257,7 @@ struct ManagementView: View {
             HStack {
                 VStack(alignment:.leading,spacing:2) {
                     Text("供应商").font(.title2.weight(.semibold))
-                    Text("CodexProviderBar").foregroundStyle(.secondary).font(.caption)
+                    Text("CodexProviderBar · \(AppVersion.display)").foregroundStyle(.secondary).font(.caption)
                 }
                 Spacer()
                 Button { c.add() } label: { Label("添加",systemImage:"plus") }.disabled(c.snapshot==nil)
@@ -383,7 +393,11 @@ struct ModelChooser: View {
         menu.addItem(.separator())
         add(menu,"管理供应商…",#selector(manage));add(menu,"打开 Codex",#selector(openCodex),enabled:available)
         menu.addItem(.separator());add(menu,"选择配置目录…",#selector(directory),enabled:available);add(menu,"撤销配置修改…",#selector(undo),enabled:available && diskSnapshot != nil)
-        menu.addItem(.separator());add(menu,"退出 CodexProviderBar",#selector(quit),enabled:available)
+        menu.addItem(.separator())
+        let version = NSMenuItem(title:"版本 \(AppVersion.display)",action:nil,keyEquivalent:"")
+        version.isEnabled = false
+        menu.addItem(version)
+        add(menu,"退出 CodexProviderBar",#selector(quit),enabled:available)
     }
     func add(_ menu:NSMenu,_ title:String,_ action:Selector,enabled:Bool=true) {
         let item=NSMenuItem(title:title,action:action,keyEquivalent:"");item.target=self;item.isEnabled=enabled;menu.addItem(item)

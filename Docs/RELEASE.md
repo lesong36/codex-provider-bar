@@ -8,7 +8,7 @@ bash Release.command --local
 
 脚本在临时目录构建 Universal App，运行原生核心与网络测试，将应用和 Applications 链接打包为只读压缩 DMG，验证镜像、应用签名和二进制架构。结果位于 `build/`，可通过 `CODEXBAR_RELEASE_DIR` 设置输出目录。已存在的同名产物会阻止覆盖。此模式采用本地 ad-hoc 应用签名，用于内部验证。
 
-当前预览测试包 `CodexProviderBar-3.0-304-local.dmg` 已完成完整性校验及挂载验证。最低部署目标为 macOS 13，Apple Silicon 上已测试 arm64 与 Rosetta x86_64 两套核心程序。
+当前预览测试包 `CodexProviderBar-3.0-305-local.dmg` 已完成完整性校验及挂载验证。最低部署目标为 macOS 13，Apple Silicon 上已测试 arm64 与 Rosetta x86_64 两套核心程序。
 
 ## Developer ID 分发
 
