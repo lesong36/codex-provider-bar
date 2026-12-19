@@ -1,5 +1,7 @@
 # Development status · 开发进度
 
+[English](en/STATUS.md)
+
 CodexProviderBar 3.0 Alpha 4（build 305）是原生 Swift 公开预览版。项目早期称为 CodexBar，原生版兼容既有配置。
 
 | 阶段 | 验证状态 |

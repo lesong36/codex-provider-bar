@@ -1,4 +1,7 @@
 # 当前原生工程
+
+[English](en/ARCHITECTURE.md)
+
 实际交付为 swiftc 构建工程，尚无 Xcode 项目文件。不要假设存在 .xcodeproj。
 
 | 文件 | 职责 |

@@ -1,5 +1,8 @@
 # Codex 兼容性
-官方文档入口：https://learn.chatgpt.com/docs/config-file/config-advanced#custom-model-providers
+
+[English](en/CODEX_COMPATIBILITY.md)
+
+官方文档可参阅[自定义模型供应商配置](https://learn.chatgpt.com/docs/config-file/config-advanced#custom-model-providers)和包含原生 Model Providers 设置的[供应商连接指南](https://learn.chatgpt.com/docs/enterprise/connect-to-a-gateway)。
 需在本地按实际版本复核文档与源码，尤其是 .env 加载、Responses API、模型清单格式、App Server 接口。
 
 配置根目录默认 ~/.codex，兼容 CODEX_HOME 和已有目录偏好。config.toml 保存 provider 定义与当前 model_provider、model、model_catalog_json；.env 保存 env_key 对应值（明文，0600）。不操作 auth.json 或历史数据库。模型清单由程序自动生成。内置 OpenAI 恢复官方发现机制。

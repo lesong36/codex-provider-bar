@@ -1,5 +1,7 @@
 # 原生版发布说明
 
+[English](en/RELEASE.md)
+
 ## 本地测试 DMG
 
 ```bash

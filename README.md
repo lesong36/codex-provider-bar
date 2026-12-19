@@ -1,78 +1,120 @@
 # CodexProviderBar
 
-A native macOS menu bar utility for managing Codex model providers. Add a provider with its display name, Base URL and API Key, discover models, choose the ones you want, and switch providers and default models together.
+[English](README.md) | [简体中文](README.zh-CN.md)
 
-CodexProviderBar 是一个原生 macOS 菜单栏工具，用于管理 Codex 的模型供应商、自动发现模型、选择默认模型，以及快速切换供应商。界面目前使用简体中文。
+A native macOS menu bar app for managing and switching Codex model providers. Discover the models offered by an API-key-based provider, curate your model list, and switch to the corresponding default model without editing configuration files by hand.
 
-Independent community project. This project is not affiliated with OpenAI or any third-party model provider.
+Independent community project. CodexProviderBar is not affiliated with OpenAI or any model provider.
 
-## Features · 功能
+## Why use this when Codex already manages model providers?
 
-- Swift / SwiftUI / AppKit 原生实现，应用运行无需 Python、Homebrew 或其他外部运行时。
-- 添加、编辑、删除供应商，通过 `/models` 自动获取模型，搜索、勾选和设置默认模型。
-- 菜单栏快捷切换，自动同步供应商、默认模型和本地模型清单。
-- 内置 OpenAI 继续使用官方登录；第三方使用 Codex 局部 `.env` 和 `env_key`。
-- 读取外部配置修改，提供冲突检查、配置备份及撤销。
-- 适配深浅色、Retina，支持开机启动，并在管理窗口和菜单栏菜单显示版本与 Build 号。
+Codex already supports adding and switching custom providers through desktop **Model Providers & Gateways** settings and CLI `/config`, where available. It also supports configuration profiles, multiple authentication methods, and remote or local model catalogs. For a stable provider or organization-managed gateway, the built-in interface may be all you need.
 
-## Requirements · 环境要求
+CodexProviderBar focuses on frequent switching among API-key-based providers on a Mac. Each provider can have its own curated model list and preferred default, managed through a lightweight menu bar interface.
 
-- macOS 13 or later (Apple Silicon / Intel).
+| Workflow | What Codex provides | What CodexProviderBar adds |
+|---|---|---|
+| Configure a provider | Provider settings, authentication and configuration files | Three inputs: name, Base URL and API key; automatically manages the provider's local `.env` reference |
+| Discover and choose models | Built-in models and supported remote or local catalogs | Fetches `/models`, handles common ID-only responses, and lets you search and save only the models you want |
+| Switch defaults | Provider and model selection, plus CLI profiles | Restores the saved provider, default model and selected catalog together from the menu bar |
+| See the active provider | Codex settings and session controls | An always-accessible menu bar indicator for the current local default provider |
+| Make configuration changes | Native configuration loading and validation | Snapshot conflict checks, config backups and undo for the most recent config change |
+
+For example, provider A might expose dozens of model IDs and provider B might offer a different set. Select your favorite models for each and remember a default. When switching, CodexProviderBar restores the provider, model and catalog together. Returning to OpenAI clears the third-party catalog and restores official model discovery.
+
+**Use CodexProviderBar** if you frequently rotate among API-key-based providers, want a curated model picker, or prefer changing your local default from the macOS menu bar.
+
+**Use Codex's built-in settings** if you have one stable provider, use managed organizational configuration, or need native gateway OAuth, credential helpers or other advanced authentication. CodexProviderBar deliberately focuses on the API-key workflow.
+
+Codex remains the inference client. The app shares Codex's configuration files, does not proxy model requests, and does not bypass model availability or organizational policies. Provider changes are local defaults for new sessions; existing conversations do not automatically migrate, and the desktop client may need to be reopened. A model ID returned by `/models` is not proof that the provider supports the Responses API and capabilities required by Codex.
+
+Official documentation: [Connect to a gateway](https://learn.chatgpt.com/docs/enterprise/connect-to-a-gateway), [custom model providers](https://learn.chatgpt.com/docs/config-file/config-advanced#custom-model-providers), and [configuration reference](https://learn.chatgpt.com/docs/config-file/config-reference).
+
+## Features
+
+- Native Swift, SwiftUI and AppKit; no external runtime dependency.
+- Add, edit and delete providers; discover, search and select multiple models and choose a default.
+- Quick provider switching from the menu bar with coordinated model and catalog updates.
+- Built-in OpenAI authentication remains managed by Codex; third-party keys use scoped `.env` and `env_key`.
+- Configuration conflict checks, backups and undo.
+- Light and dark appearance, Retina support, launch at login, and visible version/build information.
+
+## Requirements
+
+- macOS 13 or later (Apple Silicon or Intel).
 - Codex CLI or desktop client installed and configured.
-- Xcode Command Line Tools or Xcode is needed to build from source.
+- Xcode or Xcode Command Line Tools for building from source.
 
-## Build · 构建
+## Download and build
+
+Download the latest preview from [GitHub Releases](https://github.com/lesong36/codex-provider-bar/releases). Preview packages are ad-hoc signed; Developer ID signing and Apple notarization are pending. See the [release instructions](Docs/en/RELEASE.md).
+
+To build from source:
 
 ```bash
 bash Build.command
 ```
 
-脚本自动运行核心、网络及 RPC 测试，构建 arm64 与 x86_64 通用二进制，生成 `build/CodexProviderBar.app` 并验证本地应用签名。若项目目录附加不兼容的 Finder 元数据，可将输出指向独立的本机目录：
+The script runs core, HTTP and RPC tests, builds a universal arm64/x86_64 binary, and verifies the local signature of `build/CodexProviderBar.app`. If your project directory adds incompatible Finder metadata, use a separate local build directory:
 
 ```bash
 CODEXBAR_BUILD_DIR="$HOME/Library/Caches/CodexProviderBar/build" bash Build.command
 ```
 
-本地测试 DMG：
+To build a local test DMG:
 
 ```bash
 bash Release.command --local
 ```
 
-当前公开预览包使用 ad-hoc 签名，尚未完成 Developer ID 公证。正式分发步骤见 [Docs/RELEASE.md](Docs/RELEASE.md)。
+## Getting started
 
-## Using CodexProviderBar · 使用
+1. Quit an older installed version of the utility, place the new app in Applications, and open it.
+2. Open **管理供应商** (Manage Providers) from the menu bar.
+3. Add a provider with its display name, HTTPS Base URL and API key.
+4. Fetch models, select the ones you want, and choose a default.
+5. Save or select **保存并切换** (Save and Switch). If Codex Desktop is running, the app requests your permission to quit normally, update the configuration and then reopen the client.
 
-1. 正常退出旧版工具，将新应用放入 Applications 并打开。
-2. 在状态栏打开「管理供应商」。
-3. 添加供应商，输入该供应商的名称、HTTPS Base URL 和 API Key。
-4. 获取模型，勾选需要的模型，然后选择默认模型。
-5. 保存或保存并切换。若正在运行 Codex 桌面客户端，工具会先请求确认是否正常退出并重开。
+The current app UI uses Simplified Chinese. The previous CodexBar application identifier, preference directory and model catalog paths are preserved for compatibility with existing installations.
 
-旧版 CodexBar 的应用标识、偏好目录和既有模型清单目录保持兼容，便于迁移现有用户配置。
+## Privacy and security
 
-## Privacy and security · 隐私与安全
+- The repository and installer contain no personal configuration, credentials or usage logs. The app includes no telemetry upload.
+- Third-party API keys are stored in plaintext in the Codex user directory's `.env` with owner-only permissions (`0600`). `config.toml` references the variable name. Keep those runtime files private.
+- Model discovery sends a Bearer key only to the configured provider. Remote endpoints require HTTPS; redirects and URLs with embedded credentials are rejected.
+- Codex handles official OpenAI authentication. The utility does not read or modify `auth.json` or historical conversation databases.
+- Snapshot checks detect external configuration changes before writing. Undo restores `config.toml` only; API keys and preferences are not rolled back.
+- Generated catalogs include the selected model IDs and conservative metadata, retaining available provider metadata. Real inference compatibility must be verified with the provider and Codex version.
 
-- 不包含账户凭证、用户实际配置、使用日志或遥测上传。
-- 第三方 Key 只写入 Codex 用户目录的 `.env`（0600 权限、明文），`config.toml` 只引用变量名；不要分享这些本地文件。
-- 仅将 Key 发送至用户指定供应商的模型接口，远程发现必须使用 HTTPS，拒绝 HTTP 重定向和 URL 内嵌凭证。
-- OpenAI 官方认证由 Codex 处理；应用不读取或修改 `auth.json`、历史会话数据库。
-- 配置快照检查防止覆盖外部修改；撤销仅恢复 `config.toml`。
-- 当前默认配置影响新的 Codex 会话；模型清单中存在某个 ID 并不保证该供应商实现了 Codex 所需的 Responses API。
+See [security reporting](SECURITY.md) and [Codex compatibility](Docs/en/CODEX_COMPATIBILITY.md).
 
-## Development · 开发与测试
+## Documentation
 
-- `Sources/` — Swift 原生实现。
-- `Tests/` — 隔离配置、HTTP / RPC 和原生界面测试。
-- `Reference/v2.0-beta4/` — 旧版功能参考，当前应用不依赖其 Python 代码。
-- `Docs/` — 架构、兼容性、开发进度及发布说明。
+| Topic | English | 中文 |
+|---|---|---|
+| Product and workflow | [Product](Docs/en/PRODUCT.md) | [产品定义](Docs/PRODUCT.md) |
+| Architecture | [Architecture](Docs/en/ARCHITECTURE.md) | [架构](Docs/ARCHITECTURE.md) |
+| Codex compatibility | [Compatibility](Docs/en/CODEX_COMPATIBILITY.md) | [兼容性](Docs/CODEX_COMPATIBILITY.md) |
+| Design decisions | [Decisions](Docs/en/DECISIONS.md) | [设计决策](Docs/DECISIONS.md) |
+| Development status | [Status](Docs/en/STATUS.md) | [开发进度](Docs/STATUS.md) |
+| Roadmap | [Roadmap](Docs/en/ROADMAP.md) | [路线图](Docs/ROADMAP.md) |
+| Release | [Release](Docs/en/RELEASE.md) | [发布说明](Docs/RELEASE.md) |
+| Security | [Security](SECURITY.md) | [安全说明](SECURITY.zh-CN.md) |
+| Changelog | [Changelog](CHANGELOG.md) | [更新日志](CHANGELOG.zh-CN.md) |
+
+## Development and testing
+
+- `Sources/` — native Swift implementation.
+- `Tests/` — isolated config, HTTP/RPC and native GUI tests.
+- `Reference/v2.0-beta4/` — legacy functional reference; the current app does not depend on its Python code.
+- `Docs/` — Chinese documentation; `Docs/en/` contains the English equivalents.
 
 ```bash
 bash Tests/GUI.command
 bash Tests/GUI.command --dark --retina --menu-switch
 ```
 
-当前已通过原生核心、异常处理、GUI、真实供应商短对话、双架构编译及 Rosetta x86_64 回归测试。Intel 物理机器、不同 macOS 版本、真实客户端切换重启和正式公证分发继续验收中。
+Native core tests, error handling, isolated GUI testing, live provider smoke tests, universal compilation and Rosetta x86_64 regression tests have passed. Testing on physical Intel Macs, additional macOS versions, actual desktop-client restart and notarized distribution remains pending.
 
 ## License
 

@@ -1,5 +1,7 @@
 # Architecture decisions
 
+[English](en/DECISIONS.md)
+
 - 同步切换供应商、默认模型和本地模型清单，避免在错误供应商发送模型请求。
 - 使用 Swift、SwiftUI 和 AppKit 的原生菜单栏应用，运行时不引入外部解释器。
 - 管理界面保持三个必要输入项，自动发现模型并管理内部清单。
