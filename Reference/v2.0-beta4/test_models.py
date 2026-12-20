@@ -1,7 +1,7 @@
 import sys,tempfile,json,threading
 from pathlib import Path
 from http.server import HTTPServer,BaseHTTPRequestHandler
-sys.path.insert(0,str(Path(__file__).parent/'CodexBar.app/Contents/Resources'))
+sys.path.insert(0,str(Path(__file__).parent/'CodexBar-beta4.zip/CodexBar.app/Contents/Resources'))
 from manager import *
 import discovery,localenv
 
@@ -25,14 +25,13 @@ assert localenv.get_key(b'CB_A="abc" # comment\n','CB_A')=='abc'
 assert localenv.get_key(b'CB_A="$OTHER"\n','CB_A') is None
 assert localenv.get_key(b'CB_A=abc\n','CB_A')=='abc'
 
-# Exact-host normalization, preserving unknown vendor routes and rejecting credentials.
-for alias in ('','/v1/','/chatgpt/v1','/v1/responses','/chatgpt/v1/models'):
- assert discovery.normalize_base('https://api.aicodewith.ai'+alias)=='https://api.aicodewith.ai/v1'
- assert discovery.models_url('https://api.aicodewith.ai'+alias)=='https://api.aicodewith.ai/v1/models'
-assert discovery.normalize_base('https://api.aicodewith.ai.evil.test/chatgpt/v1')=='https://api.aicodewith.ai.evil.test/chatgpt/v1'
-assert discovery.models_url('https://example.test/custom/v1')=='https://example.test/custom/v1/models'
-assert discovery.normalize_base('https://api.aicodewith.ai/custom/v1')=='https://api.aicodewith.ai/custom/v1'
-for invalid in ('https://api.aicodewith.ai@evil.test/v1','https://api.aicodewith.ai/v1?key=test'):
+# Preserve provider routes and reject credentials.
+for path in ('/v1','/chatgpt/v1','/custom/v1'):
+ base='https://api.example.test'+path
+ assert discovery.normalize_base(base)==base
+ assert discovery.models_url(base)==base+'/models'
+assert discovery.models_url('https://example.test')=='https://example.test/models'
+for invalid in ('https://api.example.test@evil.test/v1','https://api.example.test/v1?key=test'):
  try:discovery.models_url(invalid)
  except ValueError:pass
  else:raise AssertionError
@@ -41,7 +40,7 @@ class Fake(BaseHTTPRequestHandler):
  def do_GET(self):
   seen.append((self.path,self.headers.get('Authorization')))
   if self.path=='/bad/models':
-   self.send_response(400);self.end_headers();self.wfile.write(json.dumps({'error':{'message':'Wrong endpoint for fake-test-key and sk-acw-fake-example'}}).encode());return
+   self.send_response(400);self.end_headers();self.wfile.write(json.dumps({'error':{'message':'Wrong endpoint for fake-test-key and sk-vendor-fake-example'}}).encode());return
   if self.path=='/redirect/models':
    self.send_response(302);self.send_header('Location','/other/models');self.end_headers();return
   if self.headers.get('Authorization')!='Bearer fake-test-key':
@@ -64,7 +63,7 @@ try:
  try:discovery.fetch(base.replace('/v1','/bad'),'fake-test-key')
  except ValueError as e:
   assert '400' in str(e) and '/bad/models' in str(e) and 'Wrong endpoint' in str(e)
-  assert 'fake-test-key' not in str(e) and 'sk-acw-fake-example' not in str(e)
+  assert 'fake-test-key' not in str(e) and 'sk-vendor-fake-example' not in str(e)
  else:raise AssertionError
 finally:server.shutdown();server.server_close()
 with tempfile.TemporaryDirectory() as td:

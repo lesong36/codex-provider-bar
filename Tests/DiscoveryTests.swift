@@ -40,7 +40,7 @@ private final class MockHTTP {
             var body = #"{"data":[{"id":"model-a"},{"id":"model-b"},{"id":"model-a"},{"id":"model-c"}]}"#
             if path.hasSuffix("/bad/models") {
                 status = "400 Bad Request"
-                body = #"{"error":{"message":"Wrong endpoint fake-test-key Bearer extra-vendor-key and sk-acw-fake-example"}}"#
+                body = #"{"error":{"message":"Wrong endpoint fake-test-key Bearer extra-vendor-key and sk-vendor-fake-example"}}"#
             } else if path == "/redirect/models" {
                 status = "302 Found"; extra = "Location: /other/models\r\n"; body = ""
             } else if !request.lowercased().contains("authorization: bearer fake-test-key\r\n") {
@@ -62,13 +62,13 @@ private final class MockHTTP {
         throw Problem("Expected HTTP failure")
     }
     static func main() async throws {
-        for alias in ["", "/v1/", "/chatgpt/v1", "/v1/responses", "/chatgpt/v1/models"] {
-            let endpoint = try Discovery.endpoint("https://api.aicodewith.ai" + alias)
-            precondition(endpoint.absoluteString == "https://api.aicodewith.ai/v1/models")
+        for path in ["/v1", "/chatgpt/v1", "/custom/v1"] {
+            let endpoint = try Discovery.endpoint("https://api.example.test" + path)
+            precondition(endpoint.absoluteString == "https://api.example.test" + path + "/models")
         }
-        let custom = try Discovery.endpoint("https://api.aicodewith.ai.evil.test/chatgpt/v1")
-        precondition(custom.absoluteString == "https://api.aicodewith.ai.evil.test/chatgpt/v1/models")
-        for url in ["https://api.aicodewith.ai@evil.test/v1", "https://example.test/v1?key=fake", "http://example.test/v1"] {
+        let root = try Discovery.endpoint("https://example.test")
+        precondition(root.absoluteString == "https://example.test/models")
+        for url in ["https://api.example.test@evil.test/v1", "https://example.test/v1?key=fake", "http://example.test/v1"] {
             try reject { _ = try Discovery.endpoint(url) }
         }
         for body in [#"{"data":[]}"#, #"{"data":[{"id":"test"}],"has_more":true}"#, #"{"data":[{"id":"test"}],"next_cursor":"page"}"#, #"{"error":{}}"#] {
@@ -101,7 +101,7 @@ private final class MockHTTP {
         precondition(server.recorded.first?.contains("GET /v1/models ") == true)
         let bad = try await rejectHTTP(server.base + "/bad")
         precondition(bad.contains("400") && bad.contains("/bad/models") && bad.contains("Wrong endpoint"))
-        for secret in ["fake-test-key", "extra-vendor-key", "sk-acw-fake-example"] { precondition(!bad.contains(secret)) }
+        for secret in ["fake-test-key", "extra-vendor-key", "sk-vendor-fake-example"] { precondition(!bad.contains(secret)) }
         let pathKey = try await rejectHTTP(server.base + "/fake-test-key/bad")
         precondition(pathKey.contains(L10n.core("[已隐藏]") + "/bad/models") && !pathKey.contains("fake-test-key"))
         print("PASS: native HTTP Bearer GET, metadata, catalog/cache, dedup, pagination, redirect refusal, and error redaction")

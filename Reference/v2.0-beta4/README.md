@@ -5,7 +5,11 @@
 名称 / API 地址 / API Key / 模型（获取、勾选） / 默认模型。无需填写模型 ID、JSON 路径或目录 URL。
 供应商 ID 和环境变量名称自动管理。认证下拉菜单、高级 HTTP 设置、推理强度、WebSocket、重试、超时、Header 等不再出现在界面。现有其他配置值尽量原样保留。OpenAI 内置供应商继续由 Codex 自己登录，界面不会读取或修改认证文件。
 
-## 安装
+## 开发归档
+
+`CodexBar-beta4.zip` 保留历史应用包，不作为日常安装或运行的一部分。仅在需要回退验证时将它解压到独立目录；下方安装说明是历史记录。旧版测试可直接从归档导入 Python 模块，无需解压。
+
+## 安装（历史说明）
 
 退出旧版 CodexBar，将 CodexBar.app 替换到原位置。仍需 Homebrew Python 3.11+（Apple Silicon 或 Intel），当前 Beta 未签名和公证，若 macOS 拦截请通过系统设置对这个应用单独授权。原应用标识不变，登录项通常可保留；检查系统设置的登录项与扩展。
 
@@ -25,7 +29,7 @@
 2. 点击「获取模型…」：向 API 地址追加 /models 发出 GET 请求，使用该供应商 Bearer Key。支持常见 OpenAI data[].id 和原生 Codex models[].slug 响应。勾选需要的模型，可全选，之后从已选模型中挑选默认模型。
 3. 保存或保存并切换。程序自动生成仅含勾选模型的 Codex 原生目录，并缓存本次获取的完整列表供后续勾选。目录位于 $CODEX_HOME/model-catalogs/codexbar/，不包含 API Key；内部路径不需要用户配置。切换供应商同步 model_provider、model 和 model_catalog_json。切换内置 OpenAI 清除自定义目录，恢复官方动态发现。
 
-AiCodeWith 的 API 地址若为官网旧的 /chatgpt/v1 或完整 /responses 路径，查询时自动规范为 https://api.aicodewith.ai/v1，界面同步显示新地址，保存前仍需确认。HTTP 400 显示请求地址及限长、隐藏 Key 的供应商 JSON 错误。其他域名不套用 AiCodeWith 特例。刷新保留仍有效的选择；API 地址或 Key 修改后必须重新获取。获取失败显示错误，不自动替换现有清单；不跟随 HTTP 重定向；远程地址要求 HTTPS（本机回环可 HTTP）。不支持没有 /models 接口、未完整处理的分页或超过 2000 模型的清单。模型列表仅能证明服务返回该 ID，并不证明支持 Codex Responses API；实际对话需要验证。保留同供应商原有匹配模型的已知元数据，不主动猜测上下文长度或推理/视觉能力。
+请填写供应商提供的有效 Base URL（例如 https://api.example.test/v1）。HTTP 400 显示请求地址及限长、隐藏 Key 的供应商 JSON 错误。刷新保留仍有效的选择；API 地址或 Key 修改后必须重新获取。获取失败显示错误，不自动替换现有清单；不跟随 HTTP 重定向；远程地址要求 HTTPS（本机回环可 HTTP）。不支持没有 /models 接口、未完整处理的分页或超过 2000 模型的清单。模型列表仅能证明服务返回该 ID，并不证明支持 Codex Responses API；实际对话需要验证。保留同供应商原有匹配模型的已知元数据，不主动猜测上下文长度或推理/视觉能力。
 
 ## 与官方客户端
 

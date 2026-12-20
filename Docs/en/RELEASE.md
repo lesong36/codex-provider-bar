@@ -10,7 +10,43 @@ bash Release.command --local
 
 The script builds the Universal app in a temporary directory, runs native core and network tests, packages the app and an Applications link into a compressed read-only DMG, and verifies the disk image, app signature, and binary architecture. Output is written to `build/`. Use `CODEXBAR_RELEASE_DIR` to select another output directory. An existing artifact with the same name prevents overwriting. This mode uses ad-hoc signing for internal verification.
 
-The current preview package, `CodexProviderBar-3.0-305-local.dmg`, has passed integrity and disk image mounting checks. The minimum deployment target is macOS 13. The arm64 and Rosetta x86_64 core programs have been tested on Apple Silicon.
+The current public preview is [3.0 Alpha 5 (Build 306)](https://github.com/lesong36/codex-provider-bar/releases/tag/v3.0.0-alpha.5). Its package, `CodexProviderBar-3.0-306-local.dmg`, has passed integrity, mounting, app signature, and universal architecture checks. The minimum deployment target is macOS 13. The arm64 and Rosetta x86_64 core programs have been tested on Apple Silicon.
+
+## Installation troubleshooting
+
+Preview builds use ad-hoc signing and have yet to be notarized by Apple. Download packages from [GitHub Releases](https://github.com/lesong36/codex-provider-bar/releases) and verify their integrity.
+
+### The DMG fails to open or verify
+
+Download both the DMG and its SHA-256 checksum file from the same release. Assuming both are in Downloads, run the following in Terminal for Build 306:
+
+```bash
+cd ~/Downloads
+shasum -a 256 -c CodexProviderBar-3.0-306-SHA256SUMS.txt
+hdiutil verify CodexProviderBar-3.0-306-local.dmg
+```
+
+Use the corresponding filenames for other builds. If either check fails, download the package again. Once verification succeeds, open the DMG, drag CodexProviderBar into Applications, and eject the image. If you cannot replace an older version, quit it from the menu bar and check available disk space and write permissions.
+
+### The developer cannot be verified or Apple cannot check for malicious software
+
+After confirming the download source and file integrity, try opening CodexProviderBar from Applications. Go to System Settings → Privacy & Security, locate the Security section, click Open Anyway, and follow the prompts. The button is usually available for about an hour after an opening attempt. Managed Macs may restrict this option.
+
+This creates a per-app security exception. Keep system security protections enabled. See [Apple's guidance for safely opening Mac apps](https://support.apple.com/en-us/102445).
+
+### The app is damaged or cannot be opened
+
+Download the package again, verify its SHA-256 checksum, and check the installed app's signature integrity in Terminal:
+
+```bash
+codesign --verify --strict --verbose=2 /Applications/CodexProviderBar.app
+```
+
+If the signature check fails, or macOS explicitly reports malware or warns that the app will damage your computer, discontinue the launch attempt. If a fresh, verified download still fails to launch, build locally from source with `bash Build.command` or report the alert, macOS version, and app version in GitHub Issues.
+
+### No window appears after launch
+
+CodexProviderBar is a menu bar app. Check the menu bar at the top of your screen. If necessary, quit any running older copy and reopen it. The app requires macOS 13 or later and supports both Apple Silicon and Intel.
 
 ## Developer ID distribution
 

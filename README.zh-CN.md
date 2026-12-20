@@ -49,6 +49,16 @@ CodexProviderBar 专注于在 Mac 上频繁切换多个使用 API Key 的供应�
 
 在 [GitHub Releases](https://github.com/lesong36/codex-provider-bar/releases) 下载最新预览版。预览安装包采用 ad-hoc 签名，Developer ID 签名和 Apple 公证尚待完成，详见[发布说明](Docs/RELEASE.md)。
 
+### DMG 安装与首次打开
+
+1. 从 GitHub Releases 下载 `.dmg` 文件，双击打开。
+2. 正常退出旧版 CodexProviderBar，将新应用拖入「应用程序」（Applications），推出磁盘镜像。
+3. 在「应用程序」中打开 CodexProviderBar，查看 macOS 顶部菜单栏。
+
+如果提示「无法验证开发者」或「Apple 无法检查其是否包含恶意软件」，请先确认安装包来自项目官方发布页，且完整性校验通过。然后尝试打开应用，进入 **系统设置 → 隐私与安全性 → 安全性 → 仍要打开**，按提示确认。此选项通常在尝试打开应用后约一小时内出现。
+
+如遇「应用已损坏」、DMG 无法打开或安装失败，请参阅[安装故障处理](Docs/RELEASE.md#安装故障处理)。
+
 从源码构建：
 
 ```bash

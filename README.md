@@ -49,6 +49,16 @@ Official documentation: [Connect to a gateway](https://learn.chatgpt.com/docs/en
 
 Download the latest preview from [GitHub Releases](https://github.com/lesong36/codex-provider-bar/releases). Preview packages are ad-hoc signed; Developer ID signing and Apple notarization are pending. See the [release instructions](Docs/en/RELEASE.md).
 
+### Install and open the DMG
+
+1. Download the `.dmg` from GitHub Releases and double-click it.
+2. Quit any older CodexProviderBar instance, drag the app into Applications, then eject the disk image.
+3. Open CodexProviderBar from Applications and look for its macOS menu bar item.
+
+If macOS reports an unidentified developer or cannot check the app for malicious software, confirm that the download came from the official project release and that its integrity check passes. Try opening the app, then go to **System Settings → Privacy & Security → Security → Open Anyway** and follow the prompt. The button is usually available for about an hour after the launch attempt.
+
+For damaged-app warnings, disk images that fail to open, or installation errors, see [installation troubleshooting](Docs/en/RELEASE.md#installation-troubleshooting).
+
 To build from source:
 
 ```bash

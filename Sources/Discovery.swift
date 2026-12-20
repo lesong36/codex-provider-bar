@@ -10,14 +10,7 @@ struct ModelItem: Identifiable {
     var cache: [String: Any] { ["id": id, "name": name, "metadata": metadata.map { $0 as Any } ?? NSNull()] }
 }
 enum Discovery {
-    static func normalize(_ input: String) -> String {
-        let raw = input.trimmed
-        guard let c = URLComponents(string: raw), c.scheme == "https", c.host?.lowercased() == "api.aicodewith.ai",
-              c.port == nil, c.user == nil, c.password == nil, c.query == nil, c.fragment == nil else { return raw }
-        let path = c.path.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
-        return ["","v1","chatgpt/v1","v1/responses","chatgpt/v1/responses","v1/models","chatgpt/v1/models"].contains(path)
-            ? "https://api.aicodewith.ai/v1" : raw
-    }
+    static func normalize(_ input: String) -> String { input.trimmed }
     static func endpoint(_ value: String) throws -> URL {
         guard let c = URLComponents(string: normalize(value)), let host = c.host, !host.isEmpty,
               c.user == nil, c.password == nil, c.query == nil, c.fragment == nil,

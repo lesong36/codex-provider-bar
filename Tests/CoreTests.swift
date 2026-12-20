@@ -13,11 +13,11 @@ import Darwin
         [desktop]
         example = ["a",
           "b"]
-        [model_providers.aicodewith]
-        name = "ACW"
-        base_url = "https://api.aicodewith.ai/chatgpt/v1"
+        [model_providers.custom]
+        name = "Custom"
+        base_url = "https://api.example.test/chatgpt/v1"
         env_key = "OPENAI_API_KEY"
-        model_catalog_url = "http://127.0.0.1:51187/aicodewith.json"
+        model_catalog_url = "http://127.0.0.1:51187/custom.json"
         request_max_retries = 6
         [model_providers.deepseek]
         name = "DeepSeek"
@@ -29,7 +29,7 @@ import Darwin
         """
         let raw=Data(source.utf8)
         let doc=try ConfigDocument(raw)
-        precondition(doc.active=="openai" && doc.providerIDs==["aicodewith","deepseek"])
+        precondition(doc.active=="openai" && doc.providerIDs==["custom","deepseek"])
         let changed=try doc.rewriting(globals:["model":"deepseek-flash","model_provider":"deepseek","model_catalog_json":nil])
         let d=try ConfigDocument(changed)
         precondition(d.active=="deepseek" && d.value("model")=="deepseek-flash")
@@ -40,8 +40,8 @@ import Darwin
         let updated=try env.replacing("DEEPSEEK_API_KEY",secret:"new-test-key")
         let env2=try LocalEnv.File(updated)
         precondition(env2.key("DEEPSEEK_API_KEY")=="new-test-key" && env2.key("OTHER")=="unchanged")
-        let url=try Discovery.endpoint("https://api.aicodewith.ai/chatgpt/v1")
-        precondition(url.absoluteString=="https://api.aicodewith.ai/v1/models")
+        let url=try Discovery.endpoint("https://api.example.test/chatgpt/v1")
+        precondition(url.absoluteString=="https://api.example.test/chatgpt/v1/models")
         let models=try Discovery.parse(Data(#"{"data":[{"id":"deepseek-flash"},{"id":"deepseek-v4-pro"}]}"#.utf8))
         let catalog=try Discovery.catalog(models,selected:["deepseek-flash"],defaultModel:"deepseek-flash")
         let selected=try Discovery.parse(catalog)
@@ -148,7 +148,7 @@ import Darwin
         let shared2 = Provider(id:"y",name:"Y",baseURL:"",envKey:"SHARED_API_KEY")
         let sharedVariable = try LocalEnv.variable(shared,all:[shared,shared2],changing:true)
         precondition(sharedVariable != shared.envKey)
-        let reservedVariable = try LocalEnv.variable(doc.provider("aicodewith"),all:[],changing:true)
+        let reservedVariable = try LocalEnv.variable(doc.provider("custom"),all:[],changing:true)
         precondition(reservedVariable != "OPENAI_API_KEY")
         let literals = try LocalEnv.File(Data("X='literal-$# value'\nY=\"abc\" # comment\nZ=\"$OTHER\"\nEMPTY=''\n".utf8))
         precondition(literals.key("X") == "literal-$# value" && literals.key("Y") == "abc" && literals.key("Z") == nil && literals.key("EMPTY") == nil)

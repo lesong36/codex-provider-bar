@@ -376,7 +376,7 @@ struct ModelChooser: View {
             icon.size=NSSize(width:16,height:16);icon.isTemplate=true;button?.image=icon
         } else { button?.image=NSImage(systemSymbolName:"arrow.left.arrow.right",accessibilityDescription:"CodexProviderBar") }
         button?.imagePosition = .imageLeading
-        button?.title=controller.active.isEmpty ? "…" : (["openai":"GPT","aicodewith":"ACW","deepseek":"DS"][controller.active] ?? String((p?.name ?? controller.active).prefix(8)))
+        button?.title=controller.active.isEmpty ? "…" : (["openai":"GPT","deepseek":"DS"][controller.active] ?? String((p?.name ?? controller.active).prefix(8)))
         button?.toolTip=(p?.name ?? controller.active)+" · "+(controller.activeModel.isEmpty ? L10n.text("自动") : controller.activeModel)
     }
     func menuWillOpen(_ menu:NSMenu) {

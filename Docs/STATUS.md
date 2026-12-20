@@ -2,7 +2,7 @@
 
 [English](en/STATUS.md)
 
-CodexProviderBar 3.0 Alpha 4（build 305）是原生 Swift 公开预览版。项目早期称为 CodexBar，原生版兼容既有配置。
+当前原生 Swift 公开预览版为 [CodexProviderBar 3.0 Alpha 5（Build 306）](https://github.com/lesong36/codex-provider-bar/releases/tag/v3.0.0-alpha.5)。项目早期称为 CodexBar，原生版兼容既有配置。Reference/v2.0-beta4 是历史 Python 版功能参考。
 
 | 阶段 | 验证状态 |
 |---|---|

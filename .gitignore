@@ -28,3 +28,4 @@ location.json
 *.p8
 *.dmg
 *.zip
+!/Reference/v2.0-beta4/CodexBar-beta4.zip

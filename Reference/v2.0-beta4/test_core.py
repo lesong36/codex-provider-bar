@@ -1,6 +1,6 @@
 import sys,tempfile,json,os,stat
 from pathlib import Path
-sys.path.insert(0,str(Path(__file__).parent/'CodexBar.app/Contents/Resources'))
+sys.path.insert(0,str(Path(__file__).parent/'CodexBar-beta4.zip/CodexBar.app/Contents/Resources'))
 from manager import *
 import rpc, localenv
 
@@ -13,11 +13,11 @@ model_provider = "openai"
 model_reasoning_effort = "high"
 [desktop]
 detail = true
-[model_providers.aicodewith]
-name = "ACW"
+[model_providers.custom]
+name = "Custom"
 base_url = "https://api.example.test/v1"
 env_key = "OPENAI_API_KEY"
-model_catalog_url = "http://127.0.0.1:51187/aicodewith.json"
+model_catalog_url = "http://127.0.0.1:51187/custom.json"
 [model_providers.deepseek]
 name = "DS"
 base_url = "https://api.example.test"
@@ -26,16 +26,16 @@ request_max_retries = 6
 [profiles.deepseek]
 model = "deepseek-flash"
 model_provider = "deepseek"
-[profiles.aicodewith]
+[profiles.custom]
 model = "gpt-custom"
-model_provider = "aicodewith"
+model_provider = "custom"
 [plugins.test]
 enabled = true
 ''')
     orig=c.path.read_bytes()
     env_orig=b'# local test\r\nOPENAI_API_KEY="fake-existing"\r\nDEEPSEEK_API_KEY=old-fake-key\r\nOTHER=unchanged\r\n'
     c.env_path.write_bytes(env_orig)
-    for pid,models in [('aicodewith',['gpt-custom']),('deepseek',['deepseek-flash','deepseek-pro'])]:
+    for pid,models in [('custom',['gpt-custom']),('deepseek',['deepseek-flash','deepseek-pro'])]:
         (home/'model-catalogs'/f'{pid}.json').write_text(json.dumps({'models':[{'slug':m,'visibility':'list'} for m in models]}))
     old,d=c.read();op=c.pref('openai',d);c.savepref('openai',op)
     p=c.pref('deepseek',d);assert p['catalog_mode']=='local';assert p['model']=='deepseek-flash'
@@ -44,7 +44,7 @@ enabled = true
     assert d['model_providers']['deepseek']['request_max_retries']==6 and d['plugins']==load(orig)['plugins']
     assert c.env_path.read_bytes()==env_orig
     c.commit(*c.switch_plan('openai',op));_,d=c.read();assert 'model_catalog_json' not in d and d['model']=='gpt-official'
-    assert c.pref('aicodewith',d)['catalog_mode']=='local'
+    assert c.pref('custom',d)['catalog_mode']=='local'
     secret='fake-new-token-$-#-spaces'
     pid=new_id('New Provider',c.entries(d));assert pid=='new-provider'
     pref=catalog_pref('','new-model','',home)
@@ -63,7 +63,7 @@ enabled = true
     c.commit(*c.undo_plan());assert c.read()[1]['model_provider']=='openai'
     c.commit(*c.delete_plan(pid,c.read()[0]));assert pid not in c.read()[1]['model_providers']
     # Shared and reserved variables are never overwritten by newly entered API Keys.
-    assert localenv.variable_for('aicodewith',d['model_providers']['aicodewith'],d['model_providers'],True)!='OPENAI_API_KEY'
+    assert localenv.variable_for('custom',d['model_providers']['custom'],d['model_providers'],True)!='OPENAI_API_KEY'
     assert localenv.variable_for('x',{'env_key':'CODEX_CUSTOM_KEY'},{},True).startswith('CB_')
     assert localenv.variable_for('x',{'env_key':'SHARED'},{'y':{'env_key':'SHARED'}},True)!='SHARED'
     assert localenv.variable_for('deepseek',{'env_key':'DEEPSEEK_API_KEY'},{},True)=='DEEPSEEK_API_KEY'
