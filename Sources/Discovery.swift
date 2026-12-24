@@ -56,6 +56,35 @@ enum Discovery {
         }
         return try JSONSerialization.data(withJSONObject: ["models":models], options: [.prettyPrinted,.sortedKeys,.withoutEscapingSlashes])
     }
+    // ACW's ID-only discovery omits capabilities. Scope the fallback to the
+    // exact gateway and model whose supported efforts ACW reports.
+    static func acwAstraCatalog(_ data: Data, baseURL: String, defaultModel: String, effort: String) throws -> (Data, String) {
+        guard URLComponents(string: normalize(baseURL))?.host?.lowercased() == "api.aicodewith.ai",
+              var root = try JSONSerialization.jsonObject(with: data) as? [String: Any],
+              var models = root["models"] as? [Any],
+              let index = models.firstIndex(where: { ($0 as? [String: Any])?["slug"] as? String == "gpt-6.3-astra" }),
+              var astra = models[index] as? [String: Any] else { return (data, effort) }
+        let fallback = ["low", "medium", "high", "xhigh", "max"]
+        var levels = (astra["supported_reasoning_levels"] as? [[String: Any]] ?? []).compactMap { $0["effort"] as? String }
+        var changed = false
+        if levels.isEmpty {
+            levels = fallback
+            astra["supported_reasoning_levels"] = levels.map { ["effort": $0, "description": "\($0.capitalized) reasoning effort"] }
+            changed = true
+        }
+        let reportedDefault = astra["default_reasoning_level"] as? String
+        let modelDefault = reportedDefault.flatMap { levels.contains($0) ? $0 : nil }
+            ?? (levels.contains("medium") ? "medium" : levels[0])
+        if reportedDefault != modelDefault {
+            astra["default_reasoning_level"] = modelDefault
+            changed = true
+        }
+        let adjustedEffort = defaultModel == "gpt-6.3-astra" && !levels.contains(effort) ? modelDefault : effort
+        guard changed else { return (data, adjustedEffort) }
+        models[index] = astra
+        root["models"] = models
+        return (try JSONSerialization.data(withJSONObject: root, options: [.prettyPrinted,.sortedKeys,.withoutEscapingSlashes]), adjustedEffort)
+    }
     static func cached(_ data: Data) throws -> [ModelItem] {
         guard data.count <= 8*1024*1024, let all = try JSONSerialization.jsonObject(with: data) as? [[String: Any]], all.count <= 2000 else { throw Problem("模型缓存不合法。") }
         var seen = Set<String>()

@@ -19,3 +19,4 @@
 - CodexProviderBar 3.0 Alpha 3（build 304）：正式采用新名称；保留旧版偏好路径与应用标识以兼容升级；发布前检查源码与凭证。
 - CodexProviderBar 3.0 Alpha 4（build 305）：管理窗口及状态栏菜单显示应用自身的版本与 Build 号，便于核对安装版本。
 - CodexProviderBar 3.0 Alpha 5（Build 306）：新增简体中文与英文界面，默认跟随系统，也可在菜单栏手动切换并记住选择。
+- CodexProviderBar 3.0 Alpha 6（Build 307）：状态栏恢复显示 `ACW`；补齐 ACW 上 `gpt-6.3-astra` 的推理档位，并修正不兼容的已保存默认档位。

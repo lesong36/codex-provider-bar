@@ -201,6 +201,15 @@ struct ConfigDocument {
     }
 }
 struct Provider: Identifiable, Equatable {
+    static func statusTitle(id: String, name: String?) -> String {
+        switch id {
+        case "": return "…"
+        case "openai": return "GPT"
+        case "deepseek": return "DS"
+        case "aicodewith", "acw": return "ACW"
+        default: return String((name ?? id).prefix(8))
+        }
+    }
     var id: String
     var name: String
     var baseURL: String

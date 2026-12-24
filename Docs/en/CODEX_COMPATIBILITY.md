@@ -10,4 +10,6 @@ Third-party model discovery requests `/models` under the configured Base URL, us
 
 Provider switching updates the active model and `model_catalog_json` together to avoid sending an unsupported model ID to another provider. Actual compatibility should be checked against the installed Codex and provider versions.
 
+When ACW (`api.aicodewith.ai`) does not advertise reasoning levels for `gpt-6.3-astra`, the app adds `low`, `medium`, `high`, `xhigh`, and `max`. Saving ACW or switching back to it upgrades an existing catalog. When Astra is the default model, the app keeps a supported saved effort or uses the model default (`medium` for the fallback). No levels are inferred for other gateways or models.
+
 The desktop client and this application share configuration. Real-time synchronization and automatic switching of existing conversations cannot be assumed. Using the App Server configuration interface is a possible future improvement, and is not a confirmed architectural requirement.

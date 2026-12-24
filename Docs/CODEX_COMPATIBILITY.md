@@ -11,4 +11,6 @@
 
 供应商切换需同时更新当前 model 和 model_catalog_json，避免向其他供应商发送不支持的模型 ID。实际兼容性应按当前 Codex 与供应商版本复核。
 
+ACW（`api.aicodewith.ai`）未提供 `gpt-6.3-astra` 的推理档位时，工具会补充 `low`、`medium`、`high`、`xhigh`、`max`。保存 ACW 或从菜单栏切回 ACW 会更新已有清单；若默认模型是 Astra，则保留受支持的已选档位，否则采用模型默认档位（回退为 `medium`）。不为其他网关或模型猜测档位。
+
 桌面版与本工具共享配置，但不能假设实时同步或现有会话自动切换。App Server 配置接口是候选优化，不是已确认的强制架构。

@@ -50,7 +50,7 @@ import AppKit
                 Task {
                     do {
                         try await verifyMenuSwitch(delegate, store: store, menu: menu)
-                        try Data("PASS: AppKit menu action switch to fixture and back to OpenAI; catalog synchronized\n".utf8)
+                        try Data("PASS: AppKit menu action switch to ACW and back to OpenAI; badge and catalog synchronized\n".utf8)
                             .write(to: fixture.appendingPathComponent("menu-switch-check.txt"))
                     } catch {
                         try? Data("FAIL: \(error.localizedDescription)\n".utf8)
@@ -99,7 +99,7 @@ import AppKit
     }
     @MainActor static func verifyMenuSwitch(_ delegate: AppDelegate, store: Store, menu: NSMenu) async throws {
         let initial = try store.load()
-        let provider = Provider(id: "menu-fixture", name: "Menu fixture", baseURL: "http://127.0.0.1:9/v1", envKey: "")
+        let provider = Provider(id: "aicodewith", name: "aicodewith", baseURL: "http://127.0.0.1:9/v1", envKey: "")
         let model = ModelItem(id: "fixture-model", name: "Fixture model", metadata: nil)
         try store.save(initial, provider: provider, secret: "fake-menu-key", items: [model], chosen: [model.id], model: model.id, switchTo: false)
         delegate.menuWillOpen(menu)
@@ -107,6 +107,7 @@ import AppKit
         let changed = try store.load()
         try require(changed.doc.active == provider.id && changed.doc.value("model") == model.id && changed.doc.value("model_catalog_json") != nil, "menu provider switch did not synchronize model/catalog")
         delegate.menuWillOpen(menu)
+        try require(delegate.status.button?.title == "ACW", "ACW menu bar title was truncated")
         try require(menu.items.first(where: { ($0.representedObject as? String) == provider.id })?.state == .on, "menu did not mark active provider")
         try await choose("openai", delegate: delegate, menu: menu)
         let restored = try store.load()

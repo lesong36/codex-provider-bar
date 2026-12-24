@@ -16,3 +16,4 @@
 - CodexProviderBar 3.0 Alpha 3 (build 304) — Adopted the new name; preserved the application identifier and legacy preference paths for upgrades; audited source and credentials before publication.
 - CodexProviderBar 3.0 Alpha 4 (build 305) — Displayed the actual app version and build number in the management window and status menu.
 - CodexProviderBar 3.0 Alpha 5 (build 306) — Added English and Simplified Chinese, with a system-language default and a remembered menu bar override.
+- CodexProviderBar 3.0 Alpha 6 (build 307) — Restored `ACW` in the menu bar. Added missing reasoning levels for `gpt-6.3-astra` on ACW and repaired incompatible saved defaults.

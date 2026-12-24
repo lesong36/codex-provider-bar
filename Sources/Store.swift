@@ -165,6 +165,13 @@ final class Store {
          "model_reasoning_effort":p.effort.isEmpty ? nil : p.effort,
          "model_catalog_json":ConfigDocument.reserved.contains(id) || p.catalog_mode != "local" ? nil : p.catalog_path]
     }
+    private func managedCatalogFolder(_ id: String) throws -> URL {
+        let modelRoot = home.appendingPathComponent("model-catalogs")
+        let appRoot = modelRoot.appendingPathComponent("codexbar")
+        let folder = appRoot.appendingPathComponent(id)
+        for dir in [modelRoot, appRoot, folder] { try Disk.directory(dir) }
+        return folder
+    }
     func save(_ snap: Snapshot, provider input: Provider, secret: String, items: [ModelItem], chosen: Set<String>, model: String, switchTo: Bool) throws {
         var p=input
         try require(!p.builtin && matches("^[A-Za-z0-9_-]{1,64}$",p.id) && !p.name.trimmed.isEmpty, "供应商名称或标识不合法。")
@@ -178,17 +185,16 @@ final class Store {
                         && !snap.doc.headers.contains { $0.path.starts(with:scope) && $0.path.count>2 && ConfigDocument.auth.contains($0.path[2]) }, "请重新输入 API Key 以迁移认证。")
         }
         let envData: Data? = secret.isEmpty ? snap.env : try local.replacing(p.envKey,secret:secret)
-        let data=try Discovery.catalog(items,selected:chosen,defaultModel:model)
+        let rawCatalog = try Discovery.catalog(items,selected:chosen,defaultModel:model)
+        let (data, effort) = try Discovery.acwAstraCatalog(rawCatalog,baseURL:p.baseURL,defaultModel:model,
+                                                        effort:oldPref.model == model ? oldPref.effort : "")
         let available=try JSONSerialization.data(withJSONObject:items.map(\.cache),options:[.sortedKeys])
-        let modelRoot=home.appendingPathComponent("model-catalogs")
-        let appRoot=modelRoot.appendingPathComponent("codexbar")
-        let folder=appRoot.appendingPathComponent(p.id)
-        for dir in [modelRoot,appRoot,folder] { try Disk.directory(dir) }
+        let folder = try managedCatalogFolder(p.id)
         let catalog=folder.appendingPathComponent(digest(data)+".json")
         let cache=folder.appendingPathComponent("available-"+digest(available)+".json")
         try Disk.immutable(catalog,data); try Disk.immutable(cache,available)
         var pref=Preference()
-        pref.model=model; pref.effort=oldPref.model==model ? oldPref.effort : ""
+        pref.model=model; pref.effort=effort
         pref.catalog_mode="local";pref.catalog_path=catalog.path;pref.available_path=cache.path;pref.model_source_url=p.baseURL
         let activate=switchTo || snap.doc.active==p.id
         var ps=snap.preferences
@@ -198,17 +204,27 @@ final class Store {
         try commit(snap,new:new,newEnv:envData,newPrefs:ps)
     }
     func switchProvider(_ id: String, _ snap: Snapshot) throws {
-        let p=preference(id,snap)
+        var p=preference(id,snap)
         let provider=snap.doc.provider(id)
         if provider.builtin {
             try require(id == "openai" || !p.model.isEmpty, "请先选择默认模型。")
         } else {
             try require(snap.doc.providerIDs.contains(id), "供应商未配置。")
-            let (_,selected)=items(p)
-            try require(selected.contains(p.model) && p.catalog_mode=="local", "请先获取、勾选并保存该供应商模型。")
+            guard p.catalog_mode == "local", !p.catalog_path.isEmpty,
+                  let raw = try? Disk.read(URL(fileURLWithPath:p.catalog_path)),
+                  let models = try? Discovery.parse(raw), models.contains(where: { $0.id == p.model }) else {
+                throw Problem("请先获取、勾选并保存该供应商模型。")
+            }
             let scope=["model_providers",id]
             try require(matches(LocalEnv.namePattern,provider.envKey) && !ConfigDocument.auth.filter { $0 != "env_key" }.contains { snap.doc.has($0,scope:scope) }
                         && !snap.doc.headers.contains { $0.path.starts(with:scope) && $0.path.count>2 && ConfigDocument.auth.contains($0.path[2]) }, "请先在管理界面迁移局部 API Key。")
+            let (data, effort) = try Discovery.acwAstraCatalog(raw,baseURL:provider.baseURL,defaultModel:p.model,effort:p.effort)
+            p.effort = effort
+            if data != raw {
+                let catalog = try managedCatalogFolder(id).appendingPathComponent(digest(data)+".json")
+                try Disk.immutable(catalog,data)
+                p.catalog_path = catalog.path
+            }
         }
         var ps=snap.preferences
         if snap.doc.active != id { ps[key(snap.doc.active)]=preference(snap.doc.active,snap) }

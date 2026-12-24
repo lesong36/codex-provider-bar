@@ -2,7 +2,7 @@
 
 [简体中文](../STATUS.md)
 
-The current public native Swift preview is [CodexProviderBar 3.0 Alpha 5 (Build 306)](https://github.com/lesong36/codex-provider-bar/releases/tag/v3.0.0-alpha.5). The project was previously called CodexBar, and the native application preserves compatibility with existing configurations. Reference/v2.0-beta4 is the historical Python implementation used as a functional reference.
+The current public native Swift preview is [CodexProviderBar 3.0 Alpha 6 (Build 307)](https://github.com/lesong36/codex-provider-bar/releases/tag/v3.0.0-alpha.6). The project was previously called CodexBar, and the native application preserves compatibility with existing configurations. Reference/v2.0-beta4 is the historical Python implementation used as a functional reference.
 
 | Area | Verification status |
 | --- | --- |

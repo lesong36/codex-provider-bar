@@ -2,6 +2,10 @@
 
 [English](en/RELEASE.md)
 
+## 版本管理
+
+应用版本和构建号以 `Resources/Info.plist` 为准。本预览系列的 `CFBundleShortVersionString` 保持 `3.0`，每次发布递增 `CFBundleVersion`、更新中英文更新日志，并将实际构建的源码提交标记为 `v3.0.0-alpha.N`。DMG 与 SHA-256 清单一同发布，不复用已发布的标签或构建号。
+
 ## 本地测试 DMG
 
 ```bash
@@ -10,7 +14,7 @@ bash Release.command --local
 
 脚本在临时目录构建 Universal App，运行原生核心与网络测试，将应用和 Applications 链接打包为只读压缩 DMG，验证镜像、应用签名和二进制架构。结果位于 `build/`，可通过 `CODEXBAR_RELEASE_DIR` 设置输出目录。已存在的同名产物会阻止覆盖。此模式采用本地 ad-hoc 应用签名，用于内部验证。
 
-当前公开预览版为 [3.0 Alpha 5（Build 306）](https://github.com/lesong36/codex-provider-bar/releases/tag/v3.0.0-alpha.5)，对应安装包 `CodexProviderBar-3.0-306-local.dmg` 已完成完整性校验、挂载、应用签名及双架构验证。最低部署目标为 macOS 13，Apple Silicon 上已测试 arm64 与 Rosetta x86_64 两套核心程序。
+当前公开预览版为 [3.0 Alpha 6（Build 307）](https://github.com/lesong36/codex-provider-bar/releases/tag/v3.0.0-alpha.6)，对应安装包 `CodexProviderBar-3.0-307-local.dmg` 已完成完整性校验、挂载、应用签名及双架构验证。最低部署目标为 macOS 13，Apple Silicon 上已测试 arm64 与 Rosetta x86_64 两套核心程序。
 
 ## 安装故障处理
 
@@ -18,12 +22,12 @@ bash Release.command --local
 
 ### DMG 无法打开或校验失败
 
-下载同一发布页的 DMG 和 SHA-256 校验文件。假设两个文件均位于「下载」目录，以 Build 306 为例，在终端运行：
+下载同一发布页的 DMG 和 SHA-256 校验文件。假设两个文件均位于「下载」目录，以 Build 307 为例，在终端运行：
 
 ```bash
 cd ~/Downloads
-shasum -a 256 -c CodexProviderBar-3.0-306-SHA256SUMS.txt
-hdiutil verify CodexProviderBar-3.0-306-local.dmg
+shasum -a 256 -c CodexProviderBar-3.0-307-SHA256SUMS.txt
+hdiutil verify CodexProviderBar-3.0-307-local.dmg
 ```
 
 如下载其他 Build，请使用对应文件名。若哈希不匹配或镜像校验失败，请重新下载安装包。校验通过后，双击 DMG，将 CodexProviderBar 拖入「应用程序」，再推出镜像。若无法替换旧版，请先从菜单栏正常退出旧版，并检查目标文件夹的写入权限及磁盘剩余空间。

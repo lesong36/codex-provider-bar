@@ -5,7 +5,68 @@ import Darwin
         do { try action() } catch { return }
         preconditionFailure("Expected failure")
     }
+    static func acwReasoningRegression(_ home: URL) throws {
+        let store = Store(home: home, support: home.appendingPathComponent("support"))
+        try Disk.directory(home)
+        let source = """
+        model_provider = "aicodewith"
+        model = "gpt-6.3-astra"
+        model_reasoning_effort = "none"
+        model_catalog_json = "old.json"
+        [model_providers.aicodewith]
+        name = "ACW"
+        base_url = "https://api.aicodewith.ai/v1"
+        env_key = "ACW_API_KEY"
+        """
+        let models = try Discovery.parse(Data(#"{"data":[{"id":"gpt-6.3-astra"},{"id":"gpt-6.2-sol"},{"id":"gpt-6.2-astra"}]}"#.utf8))
+        let selected = Set(models.map(\.id))
+        let astra = "gpt-6.3-astra"
+        let old = try Discovery.catalog(models,selected:selected,defaultModel:astra)
+        let oldURL = home.appendingPathComponent("old.json")
+        try Disk.replace(oldURL,old,expected:nil)
+        try Disk.replace(store.config,Data(source.utf8),expected:nil)
+        try Disk.replace(store.env,Data("ACW_API_KEY=test\n".utf8),expected:nil)
+        let initial = try store.load()
+        try store.switchProvider("openai",initial)
+        let openai = try store.load()
+        precondition(openai.doc.value("model_reasoning_effort") == nil)
+        try store.switchProvider("aicodewith",openai)
+        let migrated = try store.load()
+        precondition(migrated.doc.value("model_reasoning_effort") == "medium" && migrated.env == initial.env)
+        let path = migrated.doc.value("model_catalog_json")!
+        precondition(path != oldURL.path)
+        let original = try Disk.read(oldURL)
+        precondition(original == old)
+        let updated = try Disk.read(URL(fileURLWithPath:path))!
+        let entries = try Discovery.parse(updated)
+        precondition(Set(entries.map(\.id)) == selected)
+        let metadata = entries[0].metadata!
+        let levels = metadata["supported_reasoning_levels"] as! [[String:String]]
+        precondition(levels.compactMap { $0["effort"] } == ["low","medium","high","xhigh","max"])
+        precondition(metadata["default_reasoning_level"] as? String == "medium")
+        precondition(entries.dropFirst().allSatisfy { ($0.metadata?["supported_reasoning_levels"] as? [Any])?.isEmpty == true })
+        let (unchanged, preserved) = try Discovery.acwAstraCatalog(updated,baseURL:"https://api.aicodewith.ai/v1",defaultModel:astra,effort:"high")
+        precondition(unchanged == updated && preserved == "high")
+        let (other, unrelated) = try Discovery.acwAstraCatalog(old,baseURL:"https://example.test/v1",defaultModel:astra,effort:"none")
+        precondition(other == old && unrelated == "none")
+        let native = Data(#"{"models":[{"slug":"gpt-6.3-astra","default_reasoning_level":"low","supported_reasoning_levels":[{"effort":"low","description":"Provider text"}]}]}"#.utf8)
+        let (keptNative, nativeEffort) = try Discovery.acwAstraCatalog(native,baseURL:"https://api.aicodewith.ai/v1",defaultModel:astra,effort:"high")
+        precondition(keptNative == native && nativeEffort == "low")
+        let (_, solEffort) = try Discovery.acwAstraCatalog(old,baseURL:"https://api.aicodewith.ai/v1",defaultModel:"gpt-6.2-sol",effort:"none")
+        precondition(solEffort == "none")
+        // Saving the active provider also repairs an old config without switching away.
+        try Disk.replace(store.config,initial.config,expected:migrated.config)
+        let active = try store.load()
+        try store.save(active,provider:active.doc.provider("aicodewith"),secret:"",items:models,chosen:selected,model:astra,switchTo:false)
+        let saved = try store.load()
+        precondition(saved.doc.value("model_reasoning_effort") == "medium" && saved.doc.value("model_catalog_json") == path)
+    }
     static func main() throws {
+        for (id, name, title) in [("aicodewith", "aicodewith", "ACW"), ("acw", "AI Code With", "ACW"),
+                                  ("openai", "OpenAI", "GPT"), ("deepseek", "DeepSeek", "DS"),
+                                  ("custom", "Custom Provider", "Custom P"), ("", "", "…")] {
+            precondition(Provider.statusTitle(id:id,name:name) == title)
+        }
         let source = """
         # retained
         model = "gpt-official"
@@ -48,6 +109,8 @@ import Darwin
         precondition(selected.map(\.id)==["deepseek-flash"])
         let home=FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try Disk.directory(home);defer{try? FileManager.default.removeItem(at:home)}
+        try acwReasoningRegression(home.appendingPathComponent("acw-reasoning"))
+        print("PASS: ACW Astra reasoning catalog, saved defaults and legacy-catalog migration")
         let store=Store(home:home,support:home.appendingPathComponent("support"))
         try Disk.replace(store.config,raw,expected:nil)
         try Disk.replace(store.env,Data("DEEPSEEK_API_KEY=test\n".utf8),expected:nil)
